@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /email-preview.html
+Disallow: /netlify/
+Disallow: /scripts/
+
+Sitemap: https://mukanoo.hu/sitemap.xml
