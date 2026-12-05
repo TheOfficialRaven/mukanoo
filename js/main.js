@@ -260,61 +260,24 @@
     return Math.max(0, Math.round(top));
   }
 
-  var spyPausedUntil = 0;
-  var spyActiveId = "";
-  var spySections = document.querySelectorAll(
-    "#fooldal, #elvek, #bemutatkozas, #munkak, #szemlelet, #galeria, #velemenyek, #gyik, #kapcsolat, #elerhetoseg"
-  );
-
-  function sectionIdForHash(el) {
-    if (!el) return "";
-    if (el.id === "contact-title") return "kapcsolat";
-    if (el.closest) {
-      var section = el.closest("main > section[id], #elerhetoseg");
-      if (section && section.id) return section.id;
-    }
-    return el.id || "";
-  }
-
-  function setLocationHash(id, push) {
-    if (!id) return;
-    var hash = "#" + id;
-    if (location.hash === hash) {
-      spyActiveId = id;
-      return;
-    }
-    spyActiveId = id;
-    if (push && history.pushState) history.pushState(null, "", hash);
-    else if (history.replaceState) history.replaceState(null, "", hash);
-    else location.hash = hash;
-  }
-
-  function updateHashFromScroll() {
-    if (Date.now() < spyPausedUntil) return;
-    var offset = headerOffset() + 12;
-    var current = "fooldal";
-    var y = window.scrollY || window.pageYOffset || 0;
-    if (y < 40) {
-      current = "fooldal";
+  function clearLocationHash() {
+    if (!location.hash) return;
+    if (history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.search);
     } else {
-      Array.prototype.forEach.call(spySections, function (section) {
-        if (!section.id) return;
-        if (section.getBoundingClientRect().top <= offset) current = section.id;
-      });
+      location.hash = "";
     }
-    if (current === spyActiveId) return;
-    setLocationHash(current, false);
   }
 
   function goToSection(el, behavior) {
     if (!el) return;
-    spyPausedUntil = Date.now() + 1100;
     window.scrollTo({
       top: sectionScrollTop(el),
       behavior: behavior || (reduced ? "auto" : "smooth")
     });
   }
 
+  /* Menü / CTA: görget a szekcióhoz, de nem ír hash-t az URL-be */
   document.addEventListener("click", function (event) {
     var link = event.target.closest('a[href^="#"]');
     if (!link) return;
@@ -324,39 +287,20 @@
     var target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
-    var hashId = sectionIdForHash(target) || id;
     goToSection(target);
-    setLocationHash(hashId, true);
+    clearLocationHash();
   });
 
   syncHeaderVar();
-  if (location.hash === "#hero") {
-    if (history.replaceState) history.replaceState(null, "", "#fooldal");
-    else location.hash = "fooldal";
-  }
-  if (location.hash.length > 1) {
-    var initialHash = location.hash.slice(1) === "hero" ? "fooldal" : location.hash.slice(1);
-    var initial = document.getElementById(initialHash);
-    if (initial) {
-      spyActiveId = sectionIdForHash(initial) || initialHash;
-      window.setTimeout(function () {
-        goToSection(initial, "auto");
-      }, 0);
-    }
-  } else {
-    spyActiveId = "fooldal";
-  }
 
-  /* URL hash csak scroll-megállás után — replaceState görgetés közben mobilon akadozik */
-  var spyIdleTimer = 0;
-  var SPY_IDLE_MS = 180;
-  window.addEventListener("scroll", function () {
-    if (spyIdleTimer) window.clearTimeout(spyIdleTimer);
-    spyIdleTimer = window.setTimeout(function () {
-      spyIdleTimer = 0;
-      updateHashFromScroll();
-    }, SPY_IDLE_MS);
-  }, { passive: true });
+  /* Frissítéskor mindig a lap teteje; ne álljon vissza szekció-hashre */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  clearLocationHash();
+  window.scrollTo(0, 0);
+  window.addEventListener("load", function () {
+    clearLocationHash();
+    window.scrollTo(0, 0);
+  });
 
   if (menu) {
     menu.querySelectorAll("a").forEach(function (link) {
