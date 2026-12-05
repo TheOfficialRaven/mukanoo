@@ -45,9 +45,9 @@ function buildEmailHtml(data) {
   var phone = escapeHtml(data.telefon);
   var message = escapeHtml(data.uzenet).replace(/\n/g, "<br>");
   var attachmentNote = data.attachmentCount
-    ? "<tr><td style=\"padding:14px 0 0;border-top:1px solid #e4dfd8;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.5;color:#5e5852\">" +
-      "<span style=\"display:inline-block;font-family:Georgia,serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#9c3642\">Csatolmány</span><br>" +
-      data.attachmentCount + " fénykép érkezett az üzenettel." +
+    ? "<tr><td style=\"padding:18px 0 0;border-top:1px solid #e4dfd8\">" +
+      "<div style=\"font-family:Georgia,'Times New Roman',serif;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#9c3642;margin-bottom:10px\">Csatolmány</div>" +
+      buildAttachmentFilesHtml(data.attachmentFiles || []) +
       "</td></tr>"
     : "";
 
@@ -59,16 +59,12 @@ function buildEmailHtml(data) {
     "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:560px;background:#fcfcfc;border:1px solid #e4dfd8;\">" +
     /* fejléc */
     "<tr><td style=\"padding:28px 32px 22px;background:#fcfcfc;border-bottom:1px solid #e4dfd8;text-align:center\">" +
-    "<div style=\"font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:0.22em;text-transform:uppercase;color:#b99758\">Mukanoo</div>" +
-    "<div style=\"margin-top:10px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#2c2825\">Új megkeresés érkezett</div>" +
+    "<img src=\"https://mukanoo.hu/assets/icons/Mukanoo_footer.png\" alt=\"Mukanoo\" width=\"180\" height=\"52\" style=\"display:block;margin:0 auto;width:180px;max-width:55%;height:auto;border:0;outline:none;text-decoration:none;\">" +
+    "<div style=\"margin-top:14px;font-family:Georgia,'Times New Roman',serif;font-size:18px;font-weight:500;letter-spacing:0.04em;line-height:1.3;color:#b99758\">Kapcsolatfelvétel</div>" +
     "<div style=\"margin:12px auto 0;width:48px;height:1px;background:#9c3642\"></div>" +
     "</td></tr>" +
-    /* bevezető */
-    "<tr><td style=\"padding:24px 32px 8px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.55;color:#5e5852;font-style:italic\">" +
-    "Egy új üzenet érkezett a kapcsolatfelvételi űrlapon keresztül." +
-    "</td></tr>" +
     /* mezők */
-    "<tr><td style=\"padding:8px 32px 28px\">" +
+    "<tr><td style=\"padding:18px 32px 28px\">" +
     "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\">" +
     row("Név", name) +
     row("E-mail", "<a href=\"mailto:" + email + "\" style=\"color:#6f5630;text-decoration:underline\">" + email + "</a>") +
@@ -83,12 +79,9 @@ function buildEmailHtml(data) {
     /* lábléc */
     "<tr><td style=\"padding:18px 32px 24px;background:#efece6;border-top:1px solid #e4dfd8;text-align:center\">" +
     "<div style=\"font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.5;color:#5e5852;font-style:italic\">„Az egyediség nem méret és kor kérdése.”</div>" +
-    "<div style=\"margin-top:10px;font-family:Georgia,'Times New Roman',serif;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#b99758\">Mukanoo</div>" +
+    "<img src=\"https://mukanoo.hu/assets/icons/Mukanoo_footer.png\" alt=\"Mukanoo\" width=\"140\" height=\"40\" style=\"display:block;margin:12px auto 0;width:140px;max-width:45%;height:auto;border:0;outline:none;text-decoration:none;\">" +
     "</td></tr>" +
     "</table>" +
-    "<div style=\"max-width:560px;margin:14px auto 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.45;color:#8a8a8a;text-align:center\">" +
-    "Ez az üzenet a Mukanoo weboldal kapcsolatfelvételi űrlapjáról érkezett.<br>A válasz a feladó e-mail címére megy (Reply)." +
-    "</div>" +
     "</td></tr></table></body></html>"
   );
 }
@@ -105,10 +98,38 @@ function row(label, valueHtml) {
   );
 }
 
+/** Csatolt fájlok listája a levélben (maguk a képek a Resend attachments között mennek) */
+function buildAttachmentFilesHtml(files) {
+  if (!files || !files.length) return "";
+
+  var rows = "";
+  for (var i = 0; i < files.length; i++) {
+    var fileName = escapeHtml(files[i].name || ("foto-" + (i + 1) + ".jpg"));
+    var meta = escapeHtml(files[i].meta || "Képfájl · csatolmány");
+    rows +=
+      "<tr><td style=\"padding:8px 12px;border:1px solid #e4dfd8;background:#f7f4ef;" +
+      (i > 0 ? "border-top:none;" : "") +
+      "\">" +
+      "<div style=\"font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.35;color:#2c2825\">" +
+      "📎 " +
+      fileName +
+      "</div>" +
+      "<div style=\"margin-top:2px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.35;color:#5e5852\">" +
+      meta +
+      "</div>" +
+      "</td></tr>";
+  }
+
+  return (
+    "<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"border-collapse:collapse\">" +
+    rows +
+    "</table>"
+  );
+}
+
 function buildEmailText(data) {
   return (
-    "Mukanoo — új megkeresés\n\n" +
-    "Egy új üzenet érkezett a kapcsolatfelvételi űrlapon keresztül.\n\n" +
+    "Kapcsolatfelvétel\n\n" +
     "Név: " + data.fullName + "\n" +
     "E-mail: " + data.email + "\n" +
     "Telefon: " + data.telefon + "\n\n" +
@@ -167,6 +188,7 @@ export async function handler(event) {
 
   var photos = Array.isArray(payload.photos) ? payload.photos.slice(0, MAX_PHOTOS) : [];
   var attachments = [];
+  var attachmentFiles = [];
   var totalPhotoBytes = 0;
 
   for (var i = 0; i < photos.length; i++) {
@@ -197,6 +219,10 @@ export async function handler(event) {
       content: base64,
       contentType: contentType
     });
+    attachmentFiles.push({
+      name: name,
+      meta: "Képfájl · csatolmány"
+    });
   }
 
   var fullName = vezeleknev + " " + keresztnev;
@@ -205,7 +231,8 @@ export async function handler(event) {
     email: email,
     telefon: telefon,
     uzenet: uzenet,
-    attachmentCount: attachments.length
+    attachmentCount: attachments.length,
+    attachmentFiles: attachmentFiles
   };
 
   var subject = "Mukanoo — új megkeresés · " + fullName;
