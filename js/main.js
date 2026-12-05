@@ -254,7 +254,7 @@
 
   function sectionScrollTop(el) {
     if (!el) return 0;
-    if (el.id === "hero") return 0;
+    if (el.id === "fooldal") return 0;
 
     var top = el.getBoundingClientRect().top + window.scrollY - headerOffset();
     return Math.max(0, Math.round(top));
@@ -263,7 +263,7 @@
   var spyPausedUntil = 0;
   var spyActiveId = "";
   var spySections = document.querySelectorAll(
-    "#hero, #elvek, #bemutatkozas, #munkak, #szemlelet, #galeria, #velemenyek, #gyik, #kapcsolat, #elerhetoseg"
+    "#fooldal, #elvek, #bemutatkozas, #munkak, #szemlelet, #galeria, #velemenyek, #gyik, #kapcsolat, #elerhetoseg"
   );
 
   function sectionIdForHash(el) {
@@ -292,10 +292,10 @@
   function updateHashFromScroll() {
     if (Date.now() < spyPausedUntil) return;
     var offset = headerOffset() + 12;
-    var current = "hero";
+    var current = "fooldal";
     var y = window.scrollY || window.pageYOffset || 0;
     if (y < 40) {
-      current = "hero";
+      current = "fooldal";
     } else {
       Array.prototype.forEach.call(spySections, function (section) {
         if (!section.id) return;
@@ -330,16 +330,21 @@
   });
 
   syncHeaderVar();
+  if (location.hash === "#hero") {
+    if (history.replaceState) history.replaceState(null, "", "#fooldal");
+    else location.hash = "fooldal";
+  }
   if (location.hash.length > 1) {
-    var initial = document.getElementById(location.hash.slice(1));
+    var initialHash = location.hash.slice(1) === "hero" ? "fooldal" : location.hash.slice(1);
+    var initial = document.getElementById(initialHash);
     if (initial) {
-      spyActiveId = sectionIdForHash(initial) || location.hash.slice(1);
+      spyActiveId = sectionIdForHash(initial) || initialHash;
       window.setTimeout(function () {
         goToSection(initial, "auto");
       }, 0);
     }
   } else {
-    spyActiveId = "hero";
+    spyActiveId = "fooldal";
   }
 
   /* URL hash csak scroll-megállás után — replaceState görgetés közben mobilon akadozik */
